@@ -4,7 +4,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 2. Initialize the mobile menu logic
     initMobileMenu();
+
+    // 3. Initialize the scroll-to-top button
+    initScrollTop();
 });
+
+function initScrollTop() {
+    const scrollBtn = document.getElementById('scrollUpBtn');
+    if (!scrollBtn) return;
+
+    const toggleBtn = () => {
+        scrollBtn.classList.toggle('active', window.scrollY >= 100);
+    };
+
+    window.addEventListener('scroll', toggleBtn, { passive: true });
+    toggleBtn(); // set the correct state on load
+
+    scrollBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+}
 
 function renderNav() {
     const appShell = document.getElementById('appShell');
@@ -92,6 +112,11 @@ function renderNav() {
             <a href="${prefix}help.html" class="sidebar-link ${activeClass('help')}"><i class="fa-solid fa-circle-question"></i> Help & Support</a>
         </div>
     </div>
+
+    <!-- Scroll to Top Button -->
+    <a href="#" class="scrollup" id="scrollUpBtn">
+        <i class="fas fa-arrow-up"></i>
+    </a>
     `;
 
     appShell.innerHTML = navHTML;
