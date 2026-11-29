@@ -87,11 +87,13 @@ function initStats() {
   document.getElementById('statCompleted').textContent = tasks.filter(t =>  t.completed).length;
 
   const now  = new Date();
+  // The "Next Exam" stat only counts exams, never events.
   // Sort before find so imported/unsorted data doesn't surface the wrong exam
   const next = Storage.getExams()
     .slice()
     .sort((a, b) => new Date(a.date + 'T' + (a.time || '23:59')) - new Date(b.date + 'T' + (b.time || '23:59')))
-    .find(e => new Date(e.date + 'T' + (e.time || '23:59')) >= now);
+    .find(e => Storage.getExamType(e) === 'exam' &&
+               new Date(e.date + 'T' + (e.time || '23:59')) >= now);
 
   if (next) {
     const diff = Math.round((new Date(next.date + 'T00:00:00') - today) / 864e5);
@@ -152,19 +154,23 @@ function initUpcomingExams() {
     .slice(0, 4);
 
   if (!exams.length) {
-    el.innerHTML = '<div class="empty-state">No upcoming exams</div>';
+    el.innerHTML = '<div class="empty-state">No upcoming exams or events</div>';
     return;
   }
 
   el.innerHTML = exams.map(e => {
-    const diff   = Math.round((new Date(e.date + 'T00:00:00') - today) / 864e5);
-    const urgent = diff <= 3;
-    const label  = diff === 0 ? 'Today!' : diff === 1 ? '1 day' : diff + ' days';
+    const isEvent = Storage.getExamType(e) === 'event';
+    const icon    = isEvent ? 'fa-flag' : 'fa-graduation-cap';
+    // Events have no name, so their second line shows the type instead
+    const second  = isEvent ? 'Event' : esc(e.name);
+    const diff    = Math.round((new Date(e.date + 'T00:00:00') - today) / 864e5);
+    const urgent  = diff <= 3;
+    const label   = diff === 0 ? 'Today!' : diff === 1 ? '1 day' : diff + ' days';
     return `
       <div class="exam-item">
         <div>
-          <div class="exam-subject">${esc(e.subject)}</div>
-          <div class="exam-date">${esc(e.name)} &middot; ${new Date(e.date + 'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div>
+          <div class="exam-subject"><i class="fa-solid ${icon} type-icon"></i>${esc(e.subject)}</div>
+          <div class="exam-date">${second} &middot; ${new Date(e.date + 'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div>
         </div>
         <div class="exam-countdown ${urgent ? 'urgent' : ''}">${label}</div>
       </div>

@@ -93,22 +93,38 @@ function openDayModal(dateStr) {
   const formatted = dateObj.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
   modalTitle.textContent = formatted;
 
-  const tasks = Storage.getTasks().filter(t => t.dueDate === dateStr);
-  const exams = Storage.getExams().filter(e => e.date === dateStr);
+  const tasks      = Storage.getTasks().filter(t => t.dueDate === dateStr);
+  const dayEntries = Storage.getExams().filter(e => e.date === dateStr);
+  const exams      = dayEntries.filter(e => Storage.getExamType(e) === 'exam');
+  const events     = dayEntries.filter(e => Storage.getExamType(e) === 'event');
 
   let html = '';
 
-  if (!tasks.length && !exams.length) {
-    html = '<div class="empty-state">No events for this day.</div>';
+  if (!tasks.length && !exams.length && !events.length) {
+    html = '<div class="empty-state">Nothing scheduled for this day.</div>';
   } else {
     if (exams.length) {
       html += `<h4 class="event-section-title" style="color:var(--accent); margin-bottom:0.5rem;">Exams</h4>`;
       html += exams.map(e => `
         <div class="event-item">
-          <i class="fa-solid fa-book-open" style="color:var(--accent);"></i>
+          <i class="fa-solid fa-graduation-cap" style="color:var(--accent);"></i>
           <div>
             <div style="font-weight:600;">${esc(e.subject)}</div>
             <div style="font-size:0.75rem; color:var(--text-muted);">${esc(e.name)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    if (events.length) {
+      // Only add a top gap when a section is already above it
+      const gap = html ? ' margin-top:1rem;' : '';
+      html += `<h4 class="event-section-title" style="color:var(--accent); margin-bottom:0.5rem;${gap}">Events</h4>`;
+      html += events.map(e => `
+        <div class="event-item">
+          <i class="fa-solid fa-flag" style="color:var(--accent);"></i>
+          <div>
+            <div style="font-weight:600;">${esc(e.subject)}</div>
           </div>
         </div>
       `).join('');

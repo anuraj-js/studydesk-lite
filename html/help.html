@@ -38,8 +38,10 @@
         </button>
         <div class="help-content" style="display: none;">
           <ul style="margin-left: 1.5rem; margin-top: 0.5rem; color: var(--text-muted); line-height: 1.6;">
-            <li><strong>Greeting & Clock:</strong> See a casual greeting that matches the time of day, from early-morning starts to late-night sessions, along with a live clock. You can click the button under the clock to switch between 12-hour and 24-hour time.</li>            <li><strong>Your Stats:</strong> Quickly see how many tasks you have left, how many you've finished, and the days remaining until your next exam.</li>
-            <li><strong>Calendar:</strong> See your tasks and exams laid out on a calendar. Click any highlighted day to see exactly what is due, and use the arrows to look at future months.</li>
+            <li><strong>Greeting & Clock:</strong> See a casual greeting that matches the time of day, from early-morning starts to late-night sessions, along with a live clock. You can click the button under the clock to switch between 12-hour and 24-hour time.</li>
+            <li><strong>Your Stats:</strong> Quickly see how many tasks you have left, how many you've finished, and the days remaining until your next exam. Events are not counted in the "Next Exam" stat.</li>
+            <li><strong>Upcoming Exams &amp; Events:</strong> See your next four exams and events in date order, each with a small icon (a graduation cap for exams, a flag for events) so you can tell them apart.</li>
+            <li><strong>Calendar:</strong> See your tasks, exams, and events laid out on a calendar. Click any highlighted day to see exactly what is scheduled, grouped into exams, events, and tasks, and use the arrows to look at future months.</li>
           </ul>
         </div>
       </div>
@@ -60,18 +62,21 @@
         </div>
       </div>
 
-      <!-- Module 3: Exam Planner -->
+      <!-- Module 3: Exams & Events -->
       <div class="card help-card">
         <button type="button" class="help-toggle-btn">
-          <i class="fa-solid fa-book-open" style="color: var(--danger);"></i> Exam Planner
+          <i class="fa-solid fa-book-open" style="color: var(--danger);"></i> Exams &amp; Events
           <i class="fa-solid fa-chevron-down help-chevron"></i>
         </button>
         <div class="help-content" style="display: none;">
           <ul style="margin-left: 1.5rem; margin-top: 0.5rem; color: var(--text-muted); line-height: 1.6;">
-            <li><strong>Adding Exams:</strong> Create an exam plan by entering the subject, name, date, and time.</li>
-            <li><strong>Live Countdown:</strong> Every exam card shows exactly how many days, hours, minutes, and seconds are left until the exam starts.</li>
-            <li><strong>Topic Tracking:</strong> Break your studying into smaller topics. Add a topic, then check it off when you've studied it. The progress bar will fill up automatically.</li>
+            <li><strong>Exams vs. Events:</strong> When you click "Add Exam or Event", first choose a type. Pick <strong>Exam</strong> for tests (you enter the exam name, subject, date, and time). Pick <strong>Event</strong> for anything else you are counting down to, like a trip or a release date (you enter a title, date, and time). The type can't be changed later, so you will be asked to confirm before it is created.</li>
+            <li><strong>Date Rules:</strong> New exams and events can't be set in the past, but you can still edit older ones without changing their date.</li>
+            <li><strong>Live Countdown:</strong> Every card shows exactly how many days, hours, minutes, and seconds are left until the exam or event starts.</li>
+            <li><strong>Topic Tracking:</strong> Topics are On by default. Break your studying (or any plan, like a movie watchlist) into smaller topics. Add a topic, then check it off when it's done. The progress bar will fill up automatically.</li>
+            <li><strong>Topics On or Off:</strong> Use the Topics setting when adding or editing to turn topics on or off. If you only want the countdown, choose Off to hide the progress bar and topic list. Your topics are kept, and they come back if you turn Topics On again.</li>
             <li><strong>Managing Topics:</strong> Just like tasks, you can use the pencil icon to edit a topic's name, the X icon to delete it, or the six-dot handle to drag and reorder them.</li>
+            <li><strong>Finding Entries:</strong> Use the All, Exams, and Events tabs to filter the list, and type in the search bar to find an exam or event by its title, subject, or name.</li>
           </ul>
         </div>
       </div>
@@ -119,7 +124,7 @@
           <ul style="margin-left: 1.5rem; margin-top: 0.5rem; color: var(--text-muted); line-height: 1.6;">
             <li><strong>Display Name:</strong> Change the name used in your greeting. Press <strong>Enter</strong> on your keyboard to save it, or <strong>Escape</strong> to cancel.</li>
             <li><strong>Data Backup:</strong> You can save a copy of all your data to a file on your computer (Export), or load a previous copy (Import). Invalid or damaged backup files are rejected. This is useful if you want to move your data to a new device.</li>
-            <li><strong>Danger Zone:</strong> If you want a fresh start, this button will permanently erase all your tasks, exams, notes, and settings.</li>
+            <li><strong>Danger Zone:</strong> If you want a fresh start, this button will permanently erase all your tasks, exams, events, notes, and settings.</li>
           </ul>
         </div>
       </div>

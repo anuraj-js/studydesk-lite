@@ -44,7 +44,7 @@ function renderNav() {
             <div class="nav-links">
                 <a href="${homePrefix}" class="${activeClass('home')}"><i class="fa-solid fa-house"></i> Home</a>
                 <a href="${prefix}tasks.html" class="${activeClass('tasks')}"><i class="fa-solid fa-list-check"></i> Task Manager</a>
-                <a href="${prefix}exams.html" class="${activeClass('exams')}"><i class="fa-solid fa-book-open"></i> Exam Planner</a>
+                <a href="${prefix}exams.html" class="${activeClass('exams')}"><i class="fa-solid fa-book-open"></i> Exams &amp; Events</a>
                 <a href="${prefix}pomodoro.html" class="${activeClass('pomodoro')}"><i class="fa-solid fa-clock"></i> Pomodoro</a>
                 <a href="${prefix}notes.html" class="${activeClass('notes')}"><i class="fa-solid fa-note-sticky"></i> Notes</a>
                 <a href="${prefix}settings.html" class="${activeClass('settings')}"><i class="fa-solid fa-user"></i> Settings</a>
@@ -73,7 +73,7 @@ function renderNav() {
             <div class="sidebar-heading">WORKSPACE</div>
             <a href="${homePrefix}" class="sidebar-link ${activeClass('home')}"><i class="fa-solid fa-house"></i> Home</a>
             <a href="${prefix}tasks.html" class="sidebar-link ${activeClass('tasks')}"><i class="fa-solid fa-list-check"></i> Task Manager</a>
-            <a href="${prefix}exams.html" class="sidebar-link ${activeClass('exams')}"><i class="fa-solid fa-book-open"></i> Exam Planner</a>
+            <a href="${prefix}exams.html" class="sidebar-link ${activeClass('exams')}"><i class="fa-solid fa-book-open"></i> Exams &amp; Events</a>
             <a href="${prefix}pomodoro.html" class="sidebar-link ${activeClass('pomodoro')}"><i class="fa-solid fa-clock"></i> Pomodoro</a>
             <a href="${prefix}notes.html" class="sidebar-link ${activeClass('notes')}"><i class="fa-solid fa-note-sticky"></i> Notes</a>
         </div>

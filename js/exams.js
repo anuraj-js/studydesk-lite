@@ -1,14 +1,71 @@
 // NOTE: esc(), isPastDateTime(), highlightText(), and showToast/showDialog are defined in utils.js and other scripts loaded before this file.
 
 let searchQuery = '';
+let activeFilter = 'all';
+
+// All type-specific wording and icons live here
+const TYPE_TEXT = {
+  exam: {
+    label: 'Exam',
+    icon: 'fa-graduation-cap',
+    ended: 'Exam time has ended.',
+    pastError: 'Exam date and time cannot be in the past.',
+    created: 'Exam created.',
+    updated: 'Exam updated.',
+    deleted: 'Exam deleted.',
+    deleteTitle: 'Delete Exam',
+    deleteMessage: 'Delete this exam and all its topics?',
+    editTitle: 'Edit Exam',
+    subjectLabel: 'Subject',
+    subjectPlaceholder: 'e.g. Physics, Chemistry, Mathematics',
+    dateLabel: 'Exam date',
+    timeLabel: 'Exam time',
+    submitText: 'Create exam plan',
+    confirmTitle: 'Create Exam?',
+    confirmButton: 'Create Exam'
+  },
+  event: {
+    label: 'Event',
+    icon: 'fa-flag',
+    ended: 'Event time has ended.',
+    pastError: 'Event date and time cannot be in the past.',
+    created: 'Event created.',
+    updated: 'Event updated.',
+    deleted: 'Event deleted.',
+    deleteTitle: 'Delete Event',
+    deleteMessage: 'Delete this event and all its topics?',
+    editTitle: 'Edit Event',
+    subjectLabel: 'Event title',
+    subjectPlaceholder: 'e.g. Interview, Trip to Pokhara',
+    dateLabel: 'Event date',
+    timeLabel: 'Event time',
+    submitText: 'Create event',
+    confirmTitle: 'Create Event?',
+    confirmButton: 'Create Event'
+  }
+};
+
+// Empty-state text for each filter
+const EMPTY_TEXT = {
+  all:   { none: 'No exams or events added yet', search: 'No exams or events match your search' },
+  exam:  { none: 'No exams added yet',            search: 'No exams match your search' },
+  event: { none: 'No events added yet',           search: 'No events match your search' }
+};
+
+function setActiveFilter(filter) {
+  activeFilter = filter;
+  document.querySelectorAll('.filter-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.filter === filter);
+  });
+}
 
 // ── Countdown helpers ──────────────────────────
-function getCountdown(dateStr, timeStr) {
+function getCountdown(dateStr, timeStr, type = 'exam') {
   const now     = new Date();
   const examEnd = new Date(dateStr + 'T' + (timeStr || '23:59'));
   const diff = examEnd - now;
 
-  if (diff <= 0) return { text: 'Exam time has ended.', cls: 'past' };
+  if (diff <= 0) return { text: TYPE_TEXT[type].ended, cls: 'past' };
 
   const totalSecs = Math.floor(diff / 1000);
   const days  = Math.floor(totalSecs / 86400);
@@ -25,7 +82,7 @@ function tickCountdowns() {
   Storage.getExams().forEach(e => {
     const el = document.getElementById('countdown-' + e.id);
     if (!el) return;
-    const { text, cls } = getCountdown(e.date, e.time);
+    const { text, cls } = getCountdown(e.date, e.time, Storage.getExamType(e));
     el.textContent = text;
     el.className   = 'exam-countdown-live ' + cls;
   });
@@ -70,55 +127,48 @@ function renderExams() {
   const allExams = Storage.getExams();
   const el       = document.getElementById('examList');
 
+  // Apply Type Filter
+  let exams = activeFilter === 'all'
+    ? allExams
+    : allExams.filter(e => Storage.getExamType(e) === activeFilter);
+
   // Apply Search Filter
-  let exams = allExams;
   if (searchQuery) {
     const q = searchQuery.toLowerCase();
-    exams = exams.filter(e => 
-      e.subject.toLowerCase().includes(q) || 
+    exams = exams.filter(e =>
+      e.subject.toLowerCase().includes(q) ||
       e.name.toLowerCase().includes(q)
     );
   }
 
   if (!exams.length) {
-    el.innerHTML = `<div class="empty-state">${searchQuery ? 'No exams match your search' : 'No exams added yet'}</div>`;
+    const empty = EMPTY_TEXT[activeFilter];
+    el.innerHTML = `<div class="empty-state">${searchQuery ? empty.search : empty.none}</div>`;
     return;
   }
 
   el.innerHTML = exams.map(exam => {
-    const { text, cls } = getCountdown(exam.date, exam.time);
-    const { topicsHtml, pct, done, total } = renderTopics(exam);
-    
+    const type = Storage.getExamType(exam);
+    const t    = TYPE_TEXT[type];
+    const { text, cls } = getCountdown(exam.date, exam.time, type);
+
     const dateFormatted = new Date(exam.date + 'T00:00:00').toLocaleDateString('en-US', {
       weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
     });
 
-    const timeFormatted = exam.time 
+    const timeFormatted = exam.time
       ? new Date(exam.date + 'T' + exam.time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
       : '';
 
     const highlightedSubject = highlightText(exam.subject, searchQuery);
-    const highlightedName = highlightText(exam.name, searchQuery);
+    // Events have no name, so their second line shows the type instead
+    const highlightedName = type === 'event' ? t.label : highlightText(exam.name, searchQuery);
 
-    return `
-      <div class="card exam-card" data-exam-id="${exam.id}">
-        <div class="exam-card-header">
-          <div>
-            <div class="exam-subject-title">${highlightedSubject}</div>
-            <div class="exam-name-label">${highlightedName} &middot; ${dateFormatted} ${timeFormatted ? 'at ' + timeFormatted : ''}</div>
-          </div>
-          <div class="exam-actions">
-            <button class="btn btn-ghost btn-sm edit-btn" data-id="${exam.id}">
-              <i class="fa-solid fa-pen"></i> Edit
-            </button>
-            <button class="btn btn-danger btn-sm delete-btn" data-id="${exam.id}">
-              <i class="fa-solid fa-trash"></i> Delete
-            </button>
-          </div>
-        </div>
-
-        <div class="exam-countdown-live ${cls}" id="countdown-${exam.id}">${text}</div>
-
+    // Progress bar, topics list and "Add topic" row only appear when Topics is On
+    let topicsSection = '';
+    if (Storage.isTopicsEnabled(exam)) {
+      const { topicsHtml, pct, done, total } = renderTopics(exam);
+      topicsSection = `
         <div class="topics-meta">${pct}% topics done &middot; ${done} of ${total} completed</div>
         <div class="topic-bar-row">
           <div class="topic-bar-wrap">
@@ -135,6 +185,28 @@ function renderExams() {
           <input type="text" class="topic-input" data-exam-id="${exam.id}" placeholder="Add topic" />
           <button class="btn btn-primary btn-sm add-topic-btn" data-exam-id="${exam.id}">Add</button>
         </div>
+      `;
+    }
+
+    return `
+      <div class="card exam-card" data-exam-id="${exam.id}">
+        <div class="exam-card-header">
+          <div>
+            <div class="exam-subject-title"><i class="fa-solid ${t.icon} type-icon"></i>${highlightedSubject}</div>
+            <div class="exam-name-label">${highlightedName} &middot; ${dateFormatted} ${timeFormatted ? 'at ' + timeFormatted : ''}</div>
+          </div>
+          <div class="exam-actions">
+            <button class="btn btn-ghost btn-sm edit-btn" data-id="${exam.id}">
+              <i class="fa-solid fa-pen"></i> Edit
+            </button>
+            <button class="btn btn-danger btn-sm delete-btn" data-id="${exam.id}">
+              <i class="fa-solid fa-trash"></i> Delete
+            </button>
+          </div>
+        </div>
+
+        <div class="exam-countdown-live ${cls}" id="countdown-${exam.id}">${text}</div>
+        ${topicsSection}
       </div>
     `;
   }).join('');
@@ -282,18 +354,62 @@ function endTopicDrag(e, commit) {
   refreshTopics(examId);
 }
 
+// ── Add form helpers ───────────────────────────
+function getSelectedAddType() {
+  return document.getElementById('examTypeEvent').checked ? 'event' : 'exam';
+}
+
+// Swaps the Add form's fields and wording to match the chosen type
+function applyAddFormType(type) {
+  const t = TYPE_TEXT[type];
+  const isEvent = type === 'event';
+
+  // Events only have a title, so the name field is hidden (and no longer required)
+  document.getElementById('examNameGroup').style.display = isEvent ? 'none' : '';
+  document.getElementById('examName').required = !isEvent;
+
+  document.getElementById('examSubjectLabelText').textContent = t.subjectLabel;
+  document.getElementById('examSubject').placeholder          = t.subjectPlaceholder;
+  document.getElementById('examDateLabelText').textContent    = t.dateLabel;
+  document.getElementById('examTimeLabelText').textContent    = t.timeLabel;
+  document.getElementById('examSubmitBtnText').textContent    = t.submitText;
+}
+
+// ── Edit modal ─────────────────────────────────
+// Shows the right fields and wording for the entry's (locked) type
+function applyEditFormType(type) {
+  const t = TYPE_TEXT[type];
+  const isEvent = type === 'event';
+
+  document.getElementById('editModalTitleText').textContent   = t.editTitle;
+  document.getElementById('editExamTypeIcon').className       = 'fa-solid ' + t.icon;
+  document.getElementById('editExamTypeText').textContent     = t.label;
+
+  document.getElementById('editExamNameGroup').style.display  = isEvent ? 'none' : '';
+  document.getElementById('editExamName').required            = !isEvent;
+
+  document.getElementById('editExamSubjectLabelText').textContent = t.subjectLabel;
+  document.getElementById('editExamDateLabelText').textContent    = t.dateLabel;
+  document.getElementById('editExamTimeLabelText').textContent    = t.timeLabel;
+}
+
 function openEditModal(id) {
   const exam = Storage.getExams().find(e => e.id === id);
   if (!exam) return;
   const dateInput = document.getElementById('editExamDate');
   const timeInput = document.getElementById('editExamTime');
   const shownTime = exam.time || '09:00';
+  const topicsOn  = Storage.isTopicsEnabled(exam);
+
+  applyEditFormType(Storage.getExamType(exam));
 
   document.getElementById('editExamId').value      = exam.id;
   document.getElementById('editExamName').value    = exam.name;
   document.getElementById('editExamSubject').value = exam.subject;
   dateInput.value                                  = exam.date;
   timeInput.value                                  = shownTime;
+  document.getElementById('editTopicsOn').checked  = topicsOn;
+  document.getElementById('editTopicsOff').checked = !topicsOn;
   // Store originals exactly as displayed so the submit handler can detect real changes
   dateInput.dataset.originalDate                   = exam.date;
   timeInput.dataset.originalTime                   = shownTime;
@@ -336,47 +452,86 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Type Filter Tabs
+  document.querySelectorAll('.filter-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      setActiveFilter(tab.dataset.filter);
+      renderExams();
+    });
+  });
+
+  // Add form: swap fields when the type changes
+  ['examTypeExam', 'examTypeEvent'].forEach(id => {
+    document.getElementById(id).addEventListener('change', () => {
+      applyAddFormType(getSelectedAddType());
+    });
+  });
+  // Browsers can restore a previously selected radio on reload, so sync once on load
+  applyAddFormType(getSelectedAddType());
+
   document.getElementById('examForm').addEventListener('submit', e => {
     e.preventDefault();
-    const name    = document.getElementById('examName').value.trim();
+    const form    = e.target;
+    const type    = getSelectedAddType();
+    const t       = TYPE_TEXT[type];
+    // Events only have a title (saved in `subject`), so their name stays empty
+    const name    = type === 'event' ? '' : document.getElementById('examName').value.trim();
     const subject = document.getElementById('examSubject').value.trim();
     const date    = document.getElementById('examDate').value;
     const time    = document.getElementById('examTime').value;
-    
-    if (!name || !subject || !date || !time) {
+    const topicsEnabled = document.getElementById('examTopicsOn').checked;
+
+    if ((type === 'exam' && !name) || !subject || !date || !time) {
       showToast('Please fill in all required fields.', 'error');
       return;
     }
 
     if (isPastDateTime(date, time)) {
-      showToast('Exam date and time cannot be in the past.', 'error');
+      showToast(t.pastError, 'error');
       return;
     }
-    
-    Storage.addExam({ name, subject, date, time });
-    e.target.reset();
-    if (searchInput) searchInput.value = '';
-    searchQuery = '';
 
-    const details = document.querySelector('.collapsible-card');
-    if (details) details.removeAttribute('open');
-    renderExams();
-    showToast('Exam created.', 'success');
+    // The type is permanent, so confirm before saving.
+    // Cancel leaves the form filled in so the type can be corrected.
+    showDialog({
+      title: t.confirmTitle,
+      message: `"${esc(subject)}" will be created as an ${t.label}. The type can't be changed after it's created. Continue?`,
+      confirmText: t.confirmButton,
+      confirmClass: 'btn-primary',
+      onConfirm: () => {
+        Storage.addExam({ type, name, subject, date, time, topicsEnabled });
+        form.reset();
+        applyAddFormType('exam');
+        if (searchInput) searchInput.value = '';
+        searchQuery = '';
+        setActiveFilter('all');
+
+        const details = document.querySelector('.collapsible-card');
+        if (details) details.removeAttribute('open');
+        renderExams();
+        showToast(t.created, 'success');
+      }
+    });
   });
 
   document.getElementById('editExamForm').addEventListener('submit', e => {
     e.preventDefault();
     const id        = document.getElementById('editExamId').value;
-    const name      = document.getElementById('editExamName').value.trim();
+    const current   = Storage.getExams().find(x => x.id === id);
+    const type      = Storage.getExamType(current);
+    const t         = TYPE_TEXT[type];
+    // Events only have a title (saved in `subject`), so their name stays empty
+    const name      = type === 'event' ? '' : document.getElementById('editExamName').value.trim();
     const subject   = document.getElementById('editExamSubject').value.trim();
     const dateInput = document.getElementById('editExamDate');
     const timeInput = document.getElementById('editExamTime');
     const date      = dateInput.value;
     const time      = timeInput.value;
+    const topicsEnabled = document.getElementById('editTopicsOn').checked;
     const originalDate = dateInput.dataset.originalDate || '';
     const originalTime = timeInput.dataset.originalTime || '';
 
-    if (!name || !subject || !date || !time) {
+    if ((type === 'exam' && !name) || !subject || !date || !time) {
       showToast('Please fill in all required fields.', 'error');
       return;
     }
@@ -385,15 +540,15 @@ document.addEventListener('DOMContentLoaded', () => {
     // This allows editing name or subject of an exam that already has a past date.
     const dateTimeChanged = date !== originalDate || time !== originalTime;
     if (dateTimeChanged && isPastDateTime(date, time)) {
-      showToast('Exam date and time cannot be in the past.', 'error');
+      showToast(t.pastError, 'error');
       return;
     }
 
-    Storage.updateExam(id, { name, subject, date, time });
+    Storage.updateExam(id, { name, subject, date, time, topicsEnabled });
     if (window.resetExamSaveBtn) window.resetExamSaveBtn();
     closeEditModal();
     renderExams();
-    showToast('Exam updated.', 'success');
+    showToast(t.updated, 'success');
   });
 
   document.getElementById('modalClose').addEventListener('click', closeEditModal);
@@ -406,7 +561,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Init amber + disabled tracker for exam edit modal Save
   window.resetExamSaveBtn = initUnsavedChangesTracker(
-    ['editExamName', 'editExamSubject', 'editExamDate', 'editExamTime'],
+    ['editExamName', 'editExamSubject', 'editExamDate', 'editExamTime', 'editTopicsOn', 'editTopicsOff'],
     'saveExamBtn',
     'saveExamBtnText'
   );
@@ -457,14 +612,16 @@ document.addEventListener('DOMContentLoaded', () => {
   examList.addEventListener('click', e => {
     const deleteBtn = e.target.closest('.delete-btn');
     if (deleteBtn) {
+      const target = Storage.getExams().find(x => x.id === deleteBtn.dataset.id);
+      const t = TYPE_TEXT[Storage.getExamType(target)];
       showDialog({
-        title: 'Delete Exam',
-        message: 'Delete this exam and all its topics?',
+        title: t.deleteTitle,
+        message: t.deleteMessage,
         confirmText: 'Delete',
         onConfirm: () => {
           Storage.deleteExam(deleteBtn.dataset.id);
           renderExams();
-          showToast('Exam deleted.', 'success');
+          showToast(t.deleted, 'success');
         }
       });
       return;

@@ -1,4 +1,4 @@
-const CACHE = 'sdl-v44';
+const CACHE = 'sdl-v45';
 
 const FA_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0';
 

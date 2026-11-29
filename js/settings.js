@@ -75,6 +75,10 @@ document.addEventListener('DOMContentLoaded', () => {
             isValidDate(exam.date) &&
             typeof exam.time === 'string' &&
             (exam.time === '' || /^([01]\d|2[0-3]):[0-5]\d$/.test(exam.time)) &&
+            // NEW: type is optional (old backups have none) but must be a known value
+            (exam.type === undefined || ['exam', 'event'].includes(exam.type)) &&
+            // NEW: topicsEnabled is optional but must be a boolean
+            (exam.topicsEnabled === undefined || typeof exam.topicsEnabled === 'boolean') &&
             (exam.topics === undefined ||
                 (Array.isArray(exam.topics) &&
                     exam.topics.every(isValidTopic) &&
@@ -453,7 +457,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('resetAll').addEventListener('click', () => {
         showDialog({
             title: 'Reset All Data',
-            message: 'This will permanently delete ALL your tasks, exams, and settings. Are you sure?',
+            message: 'This will permanently delete ALL your tasks, exams, events, notes, and settings. Are you sure?',
             confirmText: 'Reset Everything',
 
             onConfirm: () => {

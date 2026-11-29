@@ -27,10 +27,14 @@ function initUnsavedChangesTracker(inputIds, btnId, textSpanId) {
         .map(id => document.getElementById(id))
         .filter(Boolean);
 
-    // Values the form had when it was last loaded or saved.
-    let baseline = elements.map(el => el.value);
+    // NEW: radios and checkboxes change `checked`, not `value`
+    const readValue = el =>
+        (el.type === 'radio' || el.type === 'checkbox') ? el.checked : el.value;
 
-    const isDirty = () => elements.some((el, i) => el.value !== baseline[i]);
+    // Values the form had when it was last loaded or saved.
+    let baseline = elements.map(readValue);
+
+    const isDirty = () => elements.some((el, i) => readValue(el) !== baseline[i]);
 
     const markDirty = () => {
         btn.disabled = false;
@@ -51,7 +55,7 @@ function initUnsavedChangesTracker(inputIds, btnId, textSpanId) {
 
     // Callers use this after saving or after filling the form with new values.
     const resetBtn = () => {
-        baseline = elements.map(el => el.value);
+        baseline = elements.map(readValue);
         markClean();
     };
 

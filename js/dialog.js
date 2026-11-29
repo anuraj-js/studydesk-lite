@@ -1,7 +1,7 @@
 /**
  * Displays a custom confirmation dialog using the existing modal CSS.
  */
-function showDialog({ title, message, confirmText = 'Confirm', cancelText = 'Cancel', onConfirm, onCancel }) {
+function showDialog({ title, message, confirmText = 'Confirm', cancelText = 'Cancel', confirmClass = 'btn-danger', onConfirm, onCancel }) {
     const overlay = document.createElement('div');
     overlay.className = 'modal-overlay';
     
@@ -16,7 +16,7 @@ function showDialog({ title, message, confirmText = 'Confirm', cancelText = 'Can
             </div>
             <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
                 <button type="button" class="btn btn-ghost" id="dialogCancelBtn">${cancelText}</button>
-                <button type="button" class="btn btn-danger" id="dialogConfirmBtn">${confirmText}</button>
+                <button type="button" class="btn ${confirmClass}" id="dialogConfirmBtn">${confirmText}</button>
             </div>
         </div>
     `;

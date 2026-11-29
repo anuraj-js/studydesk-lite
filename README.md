@@ -5,7 +5,7 @@
 <h1 align="center">StudyDesk Lite</h1>
 
 <p align="center">
-  A lightweight, offline-first personal study dashboard designed to help you manage tasks, track exam preparation, take notes, and maintain focus.
+  A lightweight, offline-first personal study dashboard designed to help you manage tasks, track exam preparation and upcoming events, take notes, and maintain focus.
 </p>
 
 <p align="center">
@@ -24,9 +24,9 @@
 
 | Feature | Description |
 |---|---|
-| 🏠 **Home Dashboard** | Real-time stats, interactive calendar, upcoming exams, and pending tasks |
+| 🏠 **Home Dashboard** | Real-time stats, interactive calendar, upcoming exams and events, and pending tasks |
 | ✅ **Task Manager** | Create, update, delete, and toggle tasks. Filter by active, completed, or overdue. **Drag-and-drop** to reorder tasks. |
-| 📅 **Exam Planner** | Schedule exams with live countdown timers. Add, edit, delete, and **drag-and-drop** study topics. |
+| 📅 **Exams & Events** | Schedule exams and general events (trips, releases, deadlines) with live countdown timers. Filter by type, turn topics on or off per entry, and **drag-and-drop** study topics. |
 | ⏱️ **Pomodoro Timer** | Focus timer with custom settings, audio alarms, and automatic session tracking (skipped sessions are not counted) |
 | 📝 **Notes** | Auto-saving master-detail editor with pinned notes, search with highlighted matches, word count, and manual save (Ctrl+S) |
 | 👤 **Settings** | Update your display name with keyboard support (Enter to save, Escape to cancel) |

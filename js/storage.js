@@ -82,14 +82,26 @@ const Storage = {
   _examTs(e) {
     return new Date(e.date + 'T' + (e.time || '23:59'));
   },
-  addExam({ name, subject, date, time }) {
+  // Entries saved before types existed have no `type`,
+  // so anything that is not 'event' counts as an exam.
+  getExamType(e) {
+    return e && e.type === 'event' ? 'event' : 'exam';
+  },
+  // Entries saved before this setting existed have no `topicsEnabled`,
+  // so topics default to On.
+  isTopicsEnabled(e) {
+    return !e || e.topicsEnabled !== false;
+  },
+  addExam({ name, subject, date, time, type, topicsEnabled }) {
     const exams = this.getExams();
     const exam = {
       id: this._newId(),
+      type: type === 'event' ? 'event' : 'exam',
       name,
       subject,
       date,
       time,
+      topicsEnabled: topicsEnabled !== false,
       topics: []
     };
     exams.push(exam);
@@ -97,11 +109,23 @@ const Storage = {
     this._saveExams(exams);
     return exam;
   },
-  updateExam(id, { name, subject, date, time }) {
+  updateExam(id, { name, subject, date, time, topicsEnabled }) {
     const exams = this.getExams();
     const idx = exams.findIndex(e => e.id === id);
     if (idx === -1) return;
-    exams[idx] = { ...exams[idx], name, subject, date, time };
+    const current = exams[idx];
+    exams[idx] = {
+      ...current,
+      // `type` is never changed here: it is locked at creation.
+      name,
+      subject,
+      date,
+      time,
+      // Keep the current setting unless the caller passes a new one.
+      topicsEnabled: topicsEnabled === undefined
+        ? current.topicsEnabled
+        : topicsEnabled !== false
+    };
     exams.sort((a, b) => this._examTs(a) - this._examTs(b));
     this._saveExams(exams);
     return exams.find(e => e.id === id);
