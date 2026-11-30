@@ -42,6 +42,10 @@
       <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
         Export your data to a JSON file to back it up or move it to another device.
       </p>
+      <p class="backup-status" id="backupStatus" role="status">
+        <i class="fa-regular fa-clock" id="backupStatusIcon"></i>
+        <span id="backupStatusText">No backup yet</span>
+      </p>
       <div style="display:flex;gap:.5rem;flex-wrap:wrap">
         <button class="btn btn-ghost" id="importBtn">
           <i class="fa-solid fa-upload"></i> Import JSON

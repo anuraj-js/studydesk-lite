@@ -39,7 +39,7 @@
 |---|---|
 | 📱 **PWA & Offline** | Installable on your phone's home screen. Works 100% offline. |
 | 💾 **Local Storage** | No backend required. All data is saved securely in your browser. |
-| 📤 **Data Backup** | Export and import your data as a JSON file to move between devices. Backups are validated before import, and invalid files are rejected. |
+| 📤 **Data Backup** | Export and import your data as a JSON file to move between devices. Backups are validated before import, and invalid files are rejected. Settings shows when you last made a backup, and turns amber after 14 days. |
 | 🔒 **Smart Buttons** | Save buttons automatically disable when no changes are made, and turn amber when you make an edit. |
 
 ---

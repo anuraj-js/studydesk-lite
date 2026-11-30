@@ -3,7 +3,6 @@
   padding: 0;
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
-  scrollbar-width: auto;
   scrollbar-color: var(--border) transparent;
 }
 
@@ -41,11 +40,6 @@
 
 html {
   scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-html::-webkit-scrollbar {
-  display: none;
 }
 
 body {

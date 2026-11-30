@@ -384,3 +384,19 @@ textarea {
     transform: translateY(0);
     opacity: 1;
 }
+
+/* ── Backup status line (Settings > Data Backup) ── */
+.backup-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  transition: color 0.2s;
+}
+
+.backup-status.overdue {
+  color: var(--warning);
+  font-weight: 600;
+}

@@ -279,5 +279,30 @@ const Storage = {
   },
   deleteNote(id) {
     this._saveNotes(this.getNotes().filter(n => n.id !== id));
+  },
+
+  // ── Backup reminder ────────────────────────────
+  // Not part of backups: settings.js skips this key on export.
+  BACKUP_KEY: 'sdl-last-backup',
+  BACKUP_OVERDUE_DAYS: 14,
+
+  // Returns the date of the last export or import, or null if there is none or it is invalid.
+  getLastBackup() {
+    try {
+      const raw = localStorage.getItem(this.BACKUP_KEY);
+      if (!raw) return null;
+      const date = new Date(raw);
+      return Number.isNaN(date.getTime()) ? null : date;
+    } catch { return null; }
+  },
+
+  // Saves the current time as the last backup. A storage error must not
+  // make a successful export or import look like it failed.
+  recordBackup() {
+    try {
+      localStorage.setItem(this.BACKUP_KEY, new Date().toISOString());
+    } catch (error) {
+      console.error('Could not save backup date:', error);
+    }
   }
 };

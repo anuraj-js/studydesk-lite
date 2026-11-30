@@ -242,6 +242,44 @@ document.addEventListener('DOMContentLoaded', () => {
         return { keys, parsed };
     }
 
+    // ── Backup status line ────────────────────────
+
+    function renderBackupStatus() {
+        const box  = document.getElementById('backupStatus');
+        const icon = document.getElementById('backupStatusIcon');
+        const text = document.getElementById('backupStatusText');
+
+        if (!box || !icon || !text) return;
+
+        const last = Storage.getLastBackup();
+        let overdue = true;
+        let label   = 'No backup yet';
+
+        if (last) {
+            // Count calendar days, not 24-hour blocks, so a backup made last night reads "yesterday".
+            const startOf = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+            const days = Math.max(
+                0, // a date in the future (clock changed) counts as today
+                Math.round((startOf(new Date()) - startOf(last)) / 86400000)
+            );
+
+            overdue = days > Storage.BACKUP_OVERDUE_DAYS;
+            label = 'Last backup: ' + (
+                days === 0 ? 'today' :
+                days === 1 ? 'yesterday' :
+                `${days} days ago`
+            );
+        }
+
+        text.textContent = label;
+        box.classList.toggle('overdue', overdue);
+        icon.className = overdue
+            ? 'fa-solid fa-triangle-exclamation'
+            : 'fa-regular fa-clock';
+    }
+
+    renderBackupStatus();
+
     // ── 1. Initialize Username with Amber Button Tracker ──
 
     const usernameInput = document.getElementById('usernameInput');
@@ -299,7 +337,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = {};
 
             Object.keys(localStorage)
-                .filter(key => key.startsWith('sdl-'))
+                .filter(key => key.startsWith('sdl-') && key !== Storage.BACKUP_KEY)
                 .forEach(key => {
                     data[key] = localStorage.getItem(key);
                 });
@@ -322,7 +360,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
             setTimeout(() => URL.revokeObjectURL(url), 100);
 
-            showToast('Data exported successfully.', 'success');
+            // The browser can't tell the page whether the save was completed or cancelled,
+            // so ask, and only record the backup date on "Yes".
+            showDialog({
+                title: 'Export Data',
+                message: 'Was the backup file saved to your device?',
+                confirmText: 'Yes, saved',
+                cancelText: 'No',
+                confirmClass: 'btn-primary',
+                onConfirm: () => {
+                    Storage.recordBackup();
+                    renderBackupStatus();
+                    showToast('Data exported successfully.', 'success');
+                }
+            });
         } catch (error) {
             console.error('Backup export failed:', error);
             showToast('Unable to export data.', 'error');
@@ -397,6 +448,8 @@ document.addEventListener('DOMContentLoaded', () => {
                             backup.keys.forEach(key => {
                                 localStorage.setItem(key, data[key]);
                             });
+
+                            Storage.recordBackup();
 
                             showToast('Import successful!', 'success');
 
