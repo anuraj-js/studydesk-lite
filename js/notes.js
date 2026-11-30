@@ -149,11 +149,13 @@ function updateSaveStatus(dateStr) {
     hour: '2-digit', minute: '2-digit', hour12: true
   });
 
+  const dot = '<span class="save-dot saved"></span>';
+
   if (isToday) {
-    document.getElementById('saveStatus').textContent = `Saved at ${timeString}`;
+    document.getElementById('saveStatus').innerHTML = `${dot}Saved at ${timeString}`;
   } else {
     const dateString = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    document.getElementById('saveStatus').textContent = `Saved at ${dateString}, ${timeString}`;
+    document.getElementById('saveStatus').innerHTML = `${dot}Saved at ${dateString}, ${timeString}`;
   }
 }
 
@@ -170,7 +172,7 @@ function saveActiveNote() {
 function triggerAutoSave() {
   if (!activeNoteId) return;
 
-  document.getElementById('saveStatus').textContent = 'Saving…';
+  document.getElementById('saveStatus').innerHTML = '<span class="save-dot"></span>Saving…';
 
   clearTimeout(saveTimeout);
   saveTimeout = setTimeout(saveActiveNote, 600);

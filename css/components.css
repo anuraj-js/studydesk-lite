@@ -406,3 +406,26 @@ textarea {
   color: var(--accent);
   margin-right: 0.3rem;
 }
+
+/* Save dot */
+.save-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--warning);
+  margin-right: 5px;
+  animation: pulse-dot 0.8s ease-in-out infinite;
+  position: relative;
+  bottom: 1px;
+}
+
+.save-dot.saved {
+  background-color: var(--success);
+  animation: none;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.7); }
+}
