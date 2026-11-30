@@ -404,7 +404,7 @@ textarea {
 /* State label icon */
 .stat-label i {
   color: var(--accent);
-  margin-right: 0.3rem;
+  margin-right: 2px;
 }
 
 /* Save dot */
