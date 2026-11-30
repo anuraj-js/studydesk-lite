@@ -400,3 +400,9 @@ textarea {
   color: var(--warning);
   font-weight: 600;
 }
+
+/* State label icon */
+.stat-label i {
+  color: var(--accent);
+  margin-right: 0.3rem;
+}
