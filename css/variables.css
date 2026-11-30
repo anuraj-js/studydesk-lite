@@ -3,6 +3,8 @@
   padding: 0;
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
+  scrollbar-width: auto;
+  scrollbar-color: var(--border) transparent;
 }
 
 :root, [data-theme="dark"] {
