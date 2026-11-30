@@ -98,6 +98,9 @@ function openNote(id, isNew = false) {
   activeNoteId     = id;
   isNewUnsavedNote = isNew;
 
+  // Add a history entry so the phone back button closes the note
+  history.pushState({ noteOpen: true }, '');
+
   setEditorOpen(true);
 
   document.getElementById('editNoteTitle').value = note.title || DEFAULT_TITLE;
@@ -106,6 +109,15 @@ function openNote(id, isNew = false) {
 
   renderWordCount();
   updateSaveStatus(note.updatedAt || new Date().toISOString());
+}
+
+// Used by the in-app buttons: go through history so the entry is removed too
+function requestCloseNote() {
+  if (history.state && history.state.noteOpen) {
+    history.back();      // triggers popstate, which calls closeNote()
+  } else {
+    closeNote();
+  }
 }
 
 function closeNote() {
@@ -259,15 +271,25 @@ document.addEventListener('DOMContentLoaded', () => {
         onConfirm: () => {
           Storage.deleteNote(activeNoteId);
           isNewUnsavedNote = false;
-          closeNote();
+          requestCloseNote();
           showToast('Note deleted.', 'success');
         }
       });
     }
   });
 
-  document.getElementById('backToListBtn').addEventListener('click', closeNote);
+  // A reload keeps the old history state, so clear it
+  if (history.state && history.state.noteOpen) {
+    history.replaceState(null, '');
+  }
 
+  // Phone back button / browser back
+  window.addEventListener('popstate', () => {
+    if (activeNoteId) closeNote();
+  });
+
+  document.getElementById('backToListBtn').addEventListener('click', requestCloseNote);
+  
   document.getElementById('editNoteTitle').addEventListener('input', triggerAutoSave);
 
   document.getElementById('editNoteBody').addEventListener('input', e => {
