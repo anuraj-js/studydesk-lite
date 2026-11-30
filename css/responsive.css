@@ -86,6 +86,19 @@
   .profile-name-editor {
     flex-direction: column;
   }
+
+  .scrollup {
+    height: 40px;
+    width: 40px;
+    font-size: 1rem;
+    right: 0.75rem;
+    bottom: 1rem;
+    opacity: 0;
+  }
+
+  .scrollup.active {
+    opacity: 0.9;
+  }
 }
 
 @media (max-width: 600px) {
