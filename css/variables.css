@@ -23,6 +23,7 @@
   --dot-task:  #5EA1F4;  /* blue */
   --dot-exam:  #F27385;  /* rose red */
   --dot-event: #C9AE38;  /* gold */
+  --holiday: #D9777E;
 }
 
 [data-theme="light"] {
@@ -42,6 +43,7 @@
   --dot-task:  #3A7FE0;  /* blue */
   --dot-exam:  #DC3C4F;  /* crimson */
   --dot-event: #cba302;  /* dark gold */
+  --holiday: #C4454F;
 }
 
 html {
