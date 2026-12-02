@@ -99,6 +99,15 @@
   .scrollup.active {
     opacity: 0.9;
   }
+
+  .event-dots {
+    gap: 3px;
+  }
+
+  .event-dot {
+    width: 5px;
+    height: 5px;
+  }
 }
 
 @media (max-width: 600px) {
@@ -176,6 +185,11 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 0.5rem;
+  }
+
+  .event-dot {
+    width: 4px;
+    height: 4px;
   }
 }
 

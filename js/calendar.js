@@ -43,15 +43,27 @@ function renderCalendar() {
     const isToday = thisDateStr === todayStr;
     const todayClass = isToday ? 'today' : '';
 
-    const dayTasks = tasks.filter(t => t.dueDate === thisDateStr);
-    const dayExams = exams.filter(e => e.date === thisDateStr);
-    const hasEvents = dayTasks.length > 0 || dayExams.length > 0;
-    const eventClass = hasEvents ? 'has-event' : '';
+    const dayTasks   = tasks.filter(t => t.dueDate === thisDateStr);
+    const dayEntries = exams.filter(e => e.date === thisDateStr);
+
+    // One dot per type present on this day
+    const dots = [];
+    if (dayTasks.length > 0)
+      dots.push('dot-task');
+    if (dayEntries.some(e => Storage.getExamType(e) === 'exam'))
+      dots.push('dot-exam');
+    if (dayEntries.some(e => Storage.getExamType(e) === 'event'))
+      dots.push('dot-event');
+
+    const eventClass = dots.length ? 'has-event' : '';
+    const dotsHtml = dots.length
+      ? `<span class="event-dots">${dots.map(c => `<span class="event-dot ${c}"></span>`).join('')}</span>`
+      : '';
 
     html += `
       <div class="cal-day ${todayClass} ${eventClass}" data-date="${thisDateStr}">
         <span class="bs-date">${d}</span>
-        ${hasEvents ? '<span class="event-dot"></span>' : ''}
+        ${dotsHtml}
       </div>
     `;
   }
@@ -104,10 +116,10 @@ function openDayModal(dateStr) {
     html = '<div class="empty-state">Nothing scheduled for this day.</div>';
   } else {
     if (exams.length) {
-      html += `<h4 class="event-section-title" style="color:var(--accent); margin-bottom:0.5rem;">Exams</h4>`;
+      html += `<h4 class="event-section-title" style="color:var(--dot-exam); margin-bottom:0.5rem;">Exams</h4>`;
       html += exams.map(e => `
         <div class="event-item">
-          <i class="fa-solid fa-graduation-cap" style="color:var(--accent);"></i>
+          <i class="fa-solid fa-graduation-cap" style="color:var(--dot-exam);"></i>
           <div>
             <div style="font-weight:600;">${esc(e.subject)}</div>
             <div style="font-size:0.75rem; color:var(--text-muted);">${esc(e.name)}</div>
@@ -119,10 +131,10 @@ function openDayModal(dateStr) {
     if (events.length) {
       // Only add a top gap when a section is already above it
       const gap = html ? ' margin-top:1rem;' : '';
-      html += `<h4 class="event-section-title" style="color:var(--accent); margin-bottom:0.5rem;${gap}">Events</h4>`;
+      html += `<h4 class="event-section-title" style="color:var(--dot-event); margin-bottom:0.5rem;${gap}">Events</h4>`;
       html += events.map(e => `
         <div class="event-item">
-          <i class="fa-solid fa-flag" style="color:var(--accent);"></i>
+          <i class="fa-solid fa-flag" style="color:var(--dot-event);"></i>
           <div>
             <div style="font-weight:600;">${esc(e.subject)}</div>
           </div>
@@ -131,10 +143,10 @@ function openDayModal(dateStr) {
     }
 
     if (tasks.length) {
-      html += `<h4 class="event-section-title" style="color:var(--warning); margin-bottom:0.5rem; margin-top:1rem;">Tasks</h4>`;
+      html += `<h4 class="event-section-title" style="color:var(--dot-task); margin-bottom:0.5rem; margin-top:1rem;">Tasks</h4>`;
       html += tasks.map(t => `
         <div class="event-item ${t.completed ? 'completed' : ''}">
-          <i class="fa-solid fa-list-check" style="color:var(--warning);"></i>
+          <i class="fa-solid fa-list-check" style="color:var(--dot-task);"></i>
           <div>
             <div style="font-weight:600;">${esc(t.title)}</div>
             <div style="font-size:0.75rem; color:var(--text-muted);">Priority: ${esc(t.priority)}</div>

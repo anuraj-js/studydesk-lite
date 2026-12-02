@@ -724,14 +724,24 @@
 
 .cal-day.has-event { position: relative; }
 
-.event-dot {
+.event-dots {
   position: absolute;
   bottom: 6px;
-  width: 5px;
-  height: 5px;
-  background-color: var(--accent);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+}
+
+.event-dot {
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
 }
+
+.event-dot.dot-task  { background-color: var(--dot-task); }
+.event-dot.dot-exam  { background-color: var(--dot-exam); }
+.event-dot.dot-event { background-color: var(--dot-event); }
 
 .event-item {
   display: flex;

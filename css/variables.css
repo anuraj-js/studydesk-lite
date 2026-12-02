@@ -20,6 +20,9 @@
   --warning: #f59e0b;
   --toggle-bg: #3B82F6;
   --toggle-knob-color: #fbbf24;
+  --dot-task:  #5EA1F4;  /* blue */
+  --dot-exam:  #F27385;  /* rose red */
+  --dot-event: #C9AE38;  /* gold */
 }
 
 [data-theme="light"] {
@@ -36,6 +39,9 @@
   --warning: #f59e0b;
   --toggle-bg: #261cae;
   --toggle-knob-color: #818cf8;
+  --dot-task:  #3A7FE0;  /* blue */
+  --dot-exam:  #DC3C4F;  /* crimson */
+  --dot-event: #cba302;  /* dark gold */
 }
 
 html {
