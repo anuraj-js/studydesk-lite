@@ -62,7 +62,7 @@ function renderCalendar() {
 
     html += `
       <div class="cal-day ${todayClass} ${eventClass}" data-date="${thisDateStr}">
-        <span class="bs-date">${d}</span>
+        <span class="cal-date">${d}</span>
         ${dotsHtml}
       </div>
     `;

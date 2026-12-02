@@ -711,12 +711,12 @@
   border-color: var(--accent);
 }
 
-.cal-day.today .bs-date {
+.cal-day.today .cal-date {
   color: var(--accent);
   font-weight: 700;
 }
 
-.cal-day .bs-date {
+.cal-day .cal-date {
   font-size: 0.95rem;
   font-weight: 500;
   color: var(--text);
@@ -743,7 +743,7 @@
 .event-dot.dot-exam  { background-color: var(--dot-exam); }
 .event-dot.dot-event { background-color: var(--dot-event); }
 
-#calendarGrid .cal-day:nth-child(7n):not(.today) .bs-date {
+#calendarGrid .cal-day:nth-child(7n):not(.today) .cal-date {
   color: var(--holiday);
 }
 
