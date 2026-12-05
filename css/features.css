@@ -743,7 +743,7 @@
 .event-dot.dot-exam  { background-color: var(--dot-exam); }
 .event-dot.dot-event { background-color: var(--dot-event); }
 
-#calendarGrid .cal-day:nth-child(7n):not(.today) .cal-date {
+#calendarGrid .cal-day:nth-child(7n) .cal-date {
   color: var(--holiday);
 }
 
