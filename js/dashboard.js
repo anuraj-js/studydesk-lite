@@ -164,7 +164,8 @@ function initUpcomingExams() {
     // Events have no name, so their second line shows the type instead
     const second  = isEvent ? 'Event' : esc(e.name);
     const diff    = Math.round((new Date(e.date + 'T00:00:00') - today) / 864e5);
-    const urgent  = diff <= 3;
+    const msLeft  = new Date(e.date + 'T' + (e.time || '23:59')) - new Date();
+    const urgent  = msLeft < 3 * 864e5;
     const label   = diff === 0 ? 'Today!' : diff === 1 ? '1 day' : diff + ' days';
     return `
       <div class="exam-item">
