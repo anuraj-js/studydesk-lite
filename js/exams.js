@@ -73,7 +73,7 @@ function getCountdown(dateStr, timeStr, type = 'exam') {
   const mins  = Math.floor((totalSecs % 3600) / 60);
   const secs  = totalSecs % 60;
 
-  const cls  = days <= 3 ? 'urgent' : '';
+  const cls  = days < 3 ? 'urgent' : '';
   const text = `${days}d ${hours}h ${mins}m ${secs}s left`;
   return { text, cls };
 }
