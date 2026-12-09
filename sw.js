@@ -1,4 +1,4 @@
-const CACHE = 'sdl-v52';
+const CACHE = 'sdl-v54';
 
 const FA_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0';
 
@@ -104,6 +104,54 @@ async function cachePut(request, response) {
   }
 }
 
+// Stale-while-revalidate: serve cache instantly, refresh in background.
+// Used for app code (HTML, JS, CSS, manifest).
+async function staleWhileRevalidate(e) {
+  const { request } = e;
+  const cache = await caches.open(CACHE);
+  const cached = await cache.match(request, { ignoreSearch: true });
+
+  // 'no-cache' makes the background fetch skip the browser HTTP cache
+  // (GitHub Pages caches files for ~10 minutes)
+  const network = fetch(request.url, { cache: 'no-cache' })
+    .then(async response => {
+      await cachePut(request, response.clone());
+      return response;
+    })
+    .catch(() => null);
+
+  if (cached) {
+    e.waitUntil(network); // keep the worker alive until the refresh finishes
+    return cached;
+  }
+
+  // Nothing cached yet: wait for the network
+  const response = await network;
+  if (response) return response;
+
+  // Offline and not cached: fall back to the dashboard for page navigations
+  if (request.mode === 'navigate') {
+    const fallback = await cache.match('./index.html');
+    if (fallback) return fallback;
+  }
+
+  return Response.error();
+}
+
+// Cache-first: images, audio, fonts, external CSS
+async function cacheFirst(request) {
+  const cached = await caches.match(request);
+  if (cached) return cached;
+
+  try {
+    const response = await fetch(request);
+    await cachePut(request, response.clone());
+    return response;
+  } catch {
+    return Response.error();
+  }
+}
+
 // Fetch
 self.addEventListener('fetch', e => {
   const { request } = e;
@@ -112,57 +160,19 @@ self.addEventListener('fetch', e => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+
+  // Ignore non-http(s) requests (e.g. chrome-extension://)
+  if (!url.protocol.startsWith('http')) return;
+
   const sameOrigin = url.origin === self.location.origin;
 
   const isAppCode =
     sameOrigin &&
     (
       request.mode === 'navigate' ||
-      url.pathname === '/' ||
       url.pathname.endsWith('/') ||
       /\.(html|js|css|json)$/.test(url.pathname)
     );
 
-  // App code (HTML, JS, CSS, manifest): network first, cache fallback.
-  // Keeps JS in sync with HTML and still works offline.
-  if (isAppCode) {
-    e.respondWith(
-      (async () => {
-        try {
-          const req = request.mode === 'navigate'
-            ? request
-            : new Request(request, { cache: 'no-cache' });
-
-          const response = await fetch(req);
-
-          if (response.ok) {
-            e.waitUntil(cachePut(request, response.clone()));
-          }
-
-          return response;
-        } catch {
-          return (await caches.match(request)) || Response.error();
-        }
-      })()
-    );
-
-    return;
-  }
-
-  // Everything else (images, audio, fonts, external CSS): cache first, network fallback
-  e.respondWith(
-    (async () => {
-      const cached = await caches.match(request);
-
-      if (cached) return cached;
-
-      try {
-        const response = await fetch(request);
-        await cachePut(request, response.clone());
-        return response;
-      } catch {
-        return Response.error();
-      }
-    })()
-  );
+  e.respondWith(isAppCode ? staleWhileRevalidate(e) : cacheFirst(request));
 });
